@@ -24,19 +24,36 @@ const auth = (...roles : Role[]) =>{
             }
              //* required filled error end
 
+             //! email format error start
+
+             const formattedEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+             if(!formattedEmail.test(email)){
+
+                return next(
+                    new AppError(400,[{
+                        field : "email",
+                        message :"Please provide a valid email address"
+                    }],"validation failure")
+                )
+
+             }
+
+             //! email format error end
+
                 //todo password error start
-        if (password.length < 8) {
-    return next(
-        new AppError(
-            400,
-            [{
-                field: "password",
-                message: "Password must be at least 8 characters long"
-            }],
-            "validation failure"
-        )
-    );
-}
+             if (password.length < 8) {
+                 return next(
+                     new AppError(
+                         400,
+                        [{
+                             field: "password",
+                            message: "Password must be at least 8 characters long"
+                        }],
+                         "validation failure"
+                                   )
+                    );
+                    }
 //todo password error end
 
             //? role Error start
@@ -71,6 +88,8 @@ const auth = (...roles : Role[]) =>{
             );
         }
          //? Duplicate Email Error end
+
+
 
         //! Validate signup end
 
