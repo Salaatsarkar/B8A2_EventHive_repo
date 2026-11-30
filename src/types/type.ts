@@ -7,3 +7,7 @@ export const USER_ROLE = {
 } as const
 
 
+export type ErrorDetails = {
+    field: string;
+    message: string;
+};

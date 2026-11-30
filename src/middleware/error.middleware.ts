@@ -1,26 +1,32 @@
 import type { NextFunction, Request, Response } from "express";
+import type { ErrorDetails } from "../types/type";
 
 export class AppError extends Error{
     statusCode : number;
-    errors : {field : string ; message : string}[];
+    errors : ErrorDetails[]
 
-    constructor(statusCode : number,errors : {field : string ; message : string}[], message : string){
+    constructor(statusCode : number,errors : ErrorDetails[], message : string){
         super(message);
         this.statusCode = statusCode;
         this.errors = errors;
+        this.name = "AppError"
 
     }
 }
 
 const globalErrorHandler = (err: AppError, req: Request, res: Response,next: NextFunction) =>{
 
-    res.status(err.statusCode).json({
-        success : false,
-        message : err.message || "Validation Error",
-        errors: err.errors
+    const statusCode = err instanceof AppError ? err.statusCode : 500;
 
-    })
+    const message = err.message || "Validation Error";
+    const errors = err instanceof AppError ? err.errors : [];
 
+    res.status(statusCode).json({
+        success: false,
+        message,
+        errors
+        
+    });
 
 }
 
