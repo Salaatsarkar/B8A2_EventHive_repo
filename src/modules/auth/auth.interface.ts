@@ -5,3 +5,9 @@ export type signUpUserType = {
     password: string;
     role: string
 }
+
+
+export type logInUserType = {
+    email : string;
+    password : string
+}

@@ -1,18 +1,121 @@
 
-import type { signUpUserType } from "./auth.interface";
+import bcrypt from "bcryptjs";
+import { pool } from "../../config/db";
+import { AppError } from "../../middleware/error.middleware";
+import type { logInUserType, signUpUserType } from "./auth.interface";
 import { authRepository } from "./auth.repository";
 
 const signUpUserService = async(payload : signUpUserType )=>{
 
-    const result = await authRepository.signUpUserIntoDB(payload)
+   
+
+
+    //! Validate signup start
+
+            const {name,email,password,role} = payload;
+
+            //* required filled error start
+            if(!name || !email || !password){
+               
+                  throw  new AppError(400,[{
+                         field: "name, email, password",
+                        message: "Name, email and password are required"
+
+                    }],"validation failure")
+                
+
+            }
+             //* required filled error end
+
+             //! email format error start
+
+             const formattedEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+             if(!formattedEmail.test(email)){
+
+                
+                   throw new AppError(400,[{
+                        field : "email",
+                        message :"Please provide a valid email address"
+                    }],"validation failure")
+                
+
+             }
+
+             //! email format error end
+
+                //todo password error start
+             if (password.length < 8) {
+                 
+                    throw new AppError(
+                         400,
+                        [{
+                             field: "password",
+                            message: "Password must be at least 8 characters long"
+                        }],
+                         "validation failure"
+                                   )
+                    
+                    }
+                //todo password error end
+
+            //? role Error start
+          if (role && !["attendee", "organizer"].includes(role)) {
+      
+       throw new AppError(400, [{
+            field: "role",
+            message: "Please select a valid role (attendee or organizer)"
+        }], "Invalid role selection")
+         ;
+        }
+         //? role Error end
+
+
+        //? Duplicate Email Error start
+       const duplicateEmail = await authRepository.duplicateEmail(email);
+
+        //console.log("user",user.rows[0])
+
+        if(duplicateEmail){
+             throw new AppError(
+                    409,
+                    [{
+                        field: "email",
+                        message: "email already registered"
+                    }],
+                    "Duplicate email"
+                )
+            ;
+        }
+         //? Duplicate Email Error end
+
+
+
+        //! Validate signup end
+
+
+         const hashedPassword = await bcrypt.hash(password,10);
+
+         const result = await authRepository.signUpUserIntoDB({
+            ...payload,
+            password : hashedPassword
+         });
+
+        delete result.rows[0].password;
+
 
     return result;
-    
-    
-   
+
+}
+
+
+const logInUserService = async(payload : logInUserType) =>{
+
+    const result = await authRepository.logInUserIntoDB(payload);
 
 }
 
 export const authService = {
-    signUpUserService
+    signUpUserService,
+    logInUserService
 }
