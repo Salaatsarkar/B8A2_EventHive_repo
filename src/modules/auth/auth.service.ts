@@ -4,6 +4,8 @@ import { pool } from "../../config/db";
 import { AppError } from "../../middleware/error.middleware";
 import type { logInUserType, signUpUserType } from "./auth.interface";
 import { authRepository } from "./auth.repository";
+import jwt, { type Secret, type SignOptions } from "jsonwebtoken";
+import { config } from "../../config/env";
 
 const signUpUserService = async(payload : signUpUserType )=>{
 
@@ -132,6 +134,29 @@ const logInUserService = async(payload : logInUserType) =>{
     }
 
     delete user.rows[0].password;
+
+    //? Access Token Generate
+
+    const userBody = user.rows[0];
+
+    const jwtPayload = {
+        id : userBody.id,
+        role: userBody.role
+    }
+
+    const jwtOptions: SignOptions = {
+    expiresIn: config.jwt_expires_in
+};
+
+const accessToken = jwt.sign(
+    jwtPayload,
+    config.jwt_secret as Secret,
+    jwtOptions
+);
+
+ return {accessToken, user: user.rows[0]}
+
+
 
 }
 
