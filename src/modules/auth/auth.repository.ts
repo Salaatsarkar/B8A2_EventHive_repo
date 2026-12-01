@@ -34,15 +34,9 @@ const logInUserIntoDB = async(payload : logInUserType) =>{
 
         `,[email]);
 
-    if(user.rowCount === 0){
-        throw new AppError(401,[{
-            field: "email",
-            message: "invalid email"
-        }], "invalid email or password")
+    return user;
 
-    }
-
-
+   
 }
 
 export const authRepository = {

@@ -7,9 +7,6 @@ import { authRepository } from "./auth.repository";
 
 const signUpUserService = async(payload : signUpUserType )=>{
 
-   
-
-
     //! Validate signup start
 
             const {name,email,password,role} = payload;
@@ -109,9 +106,17 @@ const signUpUserService = async(payload : signUpUserType )=>{
 }
 
 
+
 const logInUserService = async(payload : logInUserType) =>{
 
-    const result = await authRepository.logInUserIntoDB(payload);
+    const user = await authRepository.logInUserIntoDB(payload);
+     if(user.rowCount === 0){
+        throw new AppError(401,[{
+            field: "email",
+            message: "invalid email"
+        }], "invalid email or password")
+
+    }
 
 }
 
