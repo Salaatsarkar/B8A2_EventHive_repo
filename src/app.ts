@@ -1,6 +1,7 @@
 import express, { type Application } from "express";
 import { authRouter } from "./modules/auth/auth.route";
 import globalErrorHandler from "./middleware/error.middleware";
+import { eventRouter } from "./modules/event/event.route";
 
 const app : Application = express();
 
@@ -11,26 +12,15 @@ app.use(express.urlencoded({extended: true}));
 
 app.use("/api/v1/auth",authRouter);
 
+app.use("/api/v1/events",eventRouter);
+
 
 
 
 app.use(globalErrorHandler);
 
 
-
 //! All Middleware end
-
-
-
-
-
-
-
-
-
-
-
-
 
 export default app;
 

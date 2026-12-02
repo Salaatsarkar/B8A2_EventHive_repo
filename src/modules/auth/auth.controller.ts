@@ -17,8 +17,6 @@ const signUpUserController = async(req: Request, res: Response, next: NextFuncti
 
         //console.log(result.rows[0])
 
-       
-
         
     } catch (error) {
         next(error)

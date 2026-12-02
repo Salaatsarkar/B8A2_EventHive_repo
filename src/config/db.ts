@@ -32,11 +32,13 @@ export const userTableDB = async() =>{
                     total_seats INT NOT NULL CHECK (total_seats > 0),
                     available_seats INT NOT NULL CHECK (available_seats >=0 AND available_seats <= total_seats),
                     price NUMERIC(10, 2) NOT NULL CHECK (price >=0),
-                    organizer_id INT UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    organizer_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
                     created_at TIMESTAMP DEFAULT NOW(),
                     updated_at TIMESTAMP DEFAULT NOW()
                     );
                 `);
+
+                    
 
             
        await pool.query(`
