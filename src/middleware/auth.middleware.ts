@@ -21,7 +21,7 @@ const auth = (...roles : Role[]) =>{
             }],"Unauthorized Access")
          }
 
-         //* check bearer token
+         //* check bearer token or another token
 
          const accessToken = token.startsWith("Bearer ")
          ? token.slice(7).trim()
@@ -35,20 +35,16 @@ const auth = (...roles : Role[]) =>{
          }
 
          //? verify token
-
          const decode = jwt.verify(accessToken as string,config.jwt_secret) as JwtPayload;
 
 
            // Check token payload
             if (!decode.id) {
                 throw new AppError(401, [{
-                    field: "access token",
+                    field: "token id",
                     message: "User ID missing from token"
-                }], "Invalid token");
+                }], "Unauthorized Access");
             }
-
-         //console.log("Decoded Token:", decode);
-         //console.log("User ID:", decode.id);
 
          const user = await pool.query(`
         SELECT * FROM users WHERE id=$1
@@ -73,9 +69,11 @@ const auth = (...roles : Role[]) =>{
 
     }
 
+    //console.log(req)
+
     req.user = decode;
 
-    //console.log(req.user);
+    //console.log("req user", req.user)
 
      next()
             

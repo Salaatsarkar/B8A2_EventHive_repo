@@ -61,7 +61,7 @@ const createEventService = async(payload : createEventType, organizer_id : numbe
 
     //price validation
 
-    if(typeof price !== "number" || !Number.isFinite(price) || price<0){
+    if(typeof price !== "number" || !Number.isFinite(price) || price<=0){
          throw new AppError(400,[{
             field: "price",
             message: "Price must be a valid non-negative number"
