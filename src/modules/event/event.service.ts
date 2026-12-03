@@ -2,6 +2,7 @@ import { AppError } from "../../middleware/error.middleware";
 import type { createEventType } from "./event.interface";
 import { eventRepository } from "./event.repository";
 
+//* create event service start
 const createEventService = async(payload : createEventType, organizer_id : number) =>{
 
     const {title,description,category,date,location,total_seats,price} = payload;
@@ -80,17 +81,33 @@ const createEventService = async(payload : createEventType, organizer_id : numbe
     return result;
 
 }
+//* create event service end 
 
-//! get all event service start
+//! get all events service start
 const getAllEventsService = async(search?: string) =>{
     const eventsData = await eventRepository.getAllEventsIntoDB(search);
 
     return eventsData;
-
 }
-// !get all event service end
+// !get all events service end
+
+//? get Single event service start
+const getSingleEventService = async(id: number)=>{
+    const eventData = await eventRepository.getSingleEventIntoDB(id);
+
+    if(!eventData){
+        throw new AppError(404,[{
+            field: "id",
+            message: "No matching event exists for the given ID."
+        }],"event not found")
+    }
+    return eventData;
+}
+//? get Single event service end
+
 
 export const eventService = {
     createEventService,
-    getAllEventsService
+    getAllEventsService,
+    getSingleEventService
 }

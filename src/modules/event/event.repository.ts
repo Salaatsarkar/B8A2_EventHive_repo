@@ -18,7 +18,7 @@ const createEventIntoDB = async(payload : createEventInsertType ) =>{
 
 //* create event end
 
-//?get all event start
+//?get all events start
 const getAllEventsIntoDB = async(search? : string) =>{
     if(search){
         const result = await pool.query(`
@@ -37,14 +37,38 @@ const getAllEventsIntoDB = async(search? : string) =>{
         `);
         return result.rows;
 }
-//?get all event end
+//?get all events end
 
 //! get single event start
-const getSingleEventIntoDB = async() =>{
+const getSingleEventIntoDB = async(id: number) =>{
 
+    const result = await pool.query(`
+       SELECT
+            events.id,
+            events.title,
+            events.description,
+            events.category,
+            events.date,
+            events.location,
+            events.total_seats,
+            events.available_seats,
+            events.price,
+            events.organizer_id,
+            json_build_object(
+                'id', users.id,
+                'name', users.name,
+                'email', users.email
+            ) AS organizer,
+            events.created_at,
+            events.updated_at
+        FROM events
+        JOIN users
+        ON events.organizer_id = users.id
+        WHERE events.id = $1
+        `,[id]);
+
+        return result.rows[0];
 }
-
-
 //! get single event end
 
 
