@@ -1,7 +1,7 @@
 import { pool } from "../../config/db";
 import type { createEventInsertType } from "./event.interface";
 
-
+//* create event start
 const createEventIntoDB = async(payload : createEventInsertType ) =>{
 
     const {title, description, category, date,location,total_seats,available_seats,price,organizer_id} = payload;
@@ -16,6 +16,41 @@ const createEventIntoDB = async(payload : createEventInsertType ) =>{
 
 }
 
+//* create event end
+
+//?get all event start
+const getAllEventsIntoDB = async(search? : string) =>{
+    if(search){
+        const result = await pool.query(`
+            SELECT * FROM events
+            WHERE title  ILIKE $1
+            OR description ILIKE $1
+            ORDER BY created_at DESC
+            `,[`%${search}%`]);
+
+            return result.rows;
+    }
+
+    const result = await pool.query(`
+        SELECT * FROM events
+        ORDER BY created_at DESC
+        `);
+        return result.rows;
+}
+//?get all event end
+
+//! get single event start
+const getSingleEventIntoDB = async() =>{
+
+}
+
+
+//! get single event end
+
+
+
 export const eventRepository = {
-    createEventIntoDB
+    createEventIntoDB,
+    getAllEventsIntoDB,
+    getSingleEventIntoDB
 }
