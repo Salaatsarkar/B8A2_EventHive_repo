@@ -85,10 +85,36 @@ const getSingleEventController = async(req: Request, res: Response, next: NextFu
 }
 //? get single event controller end
 
+//* update event controller start
+const updateEventController = async(req: Request, res: Response, next: NextFunction) =>{
+    try {
+
+        const reqBody = req.body;
+        const organizer_id = req.user!.id;
+        const eventId = Number(req.params.id);
+        const updateEvent = await eventService.updateEventService(reqBody,organizer_id,eventId);
+
+       sendResponse(res,{
+        statusCode:200,
+        success : true,
+        message : "Event updated successfully",
+        data: updateEvent
+       })
+
+        
+    } catch (error) {
+       return next(error);
+    }
+
+}
+
+//* update event controller end
+
 
 
 export const eventController = {
     createEventController,
     getAllEventsController,
-    getSingleEventController
+    getSingleEventController,
+    updateEventController
 }

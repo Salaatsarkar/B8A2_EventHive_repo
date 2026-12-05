@@ -1,5 +1,5 @@
 import { pool } from "../../config/db";
-import type { createEventInsertType } from "./event.interface";
+import type { createEventInsertType, createEventType } from "./event.interface";
 
 //* create event start
 const createEventIntoDB = async(payload : createEventInsertType ) =>{
@@ -71,10 +71,42 @@ const getSingleEventIntoDB = async(id: number) =>{
 }
 //! get single event end
 
+//? update event start
+
+const updateEventIntoDB = async(payload: createEventType, organizer_id : number, eventId: number, available_seats: number | undefined) =>{
+
+    const {title, description, category, date, location, total_seats, price} = payload;
+
+    const result = await pool.query(`
+
+        UPDATE events
+        SET
+
+        title = COALESCE ($1, title),
+        description = COALESCE ($2 , description),
+        category = COALESCE ($3, category),
+        date = COALESCE ($4, date),
+        location = COALESCE ($5, location),
+        total_seats = COALESCE ($6, total_seats),
+        available_seats = COALESCE ($7, available_seats),
+        price = COALESCE ($8, price),
+        organizer_id = $9
+
+        WHERE id=$10 RETURNING *
+
+        `,[title ?? null, description ?? null, category ?? null, date ?? null, location ?? null, total_seats ?? null,available_seats, price ?? null,organizer_id, eventId]);
+
+        return result.rows[0];
+
+}
+
+//? update event end
+
 
 
 export const eventRepository = {
     createEventIntoDB,
     getAllEventsIntoDB,
-    getSingleEventIntoDB
+    getSingleEventIntoDB,
+    updateEventIntoDB
 }
