@@ -15,7 +15,7 @@ const createEventService = async(payload : createEventType, organizer_id : numbe
     }
 
     //title validation
-   if(typeof title !== "string" || title.trim() === "" || !/^[a-zA-Z0-9\s.,!?'-]+$/.test(title) || title.length < 3 || title.length >100){
+   if(typeof title !== "string" || title.trim() === "" || !/^(?=(?:.*[a-zA-Z]){3})[a-zA-Z0-9\s.,!?'-]+$/.test(title)  || title.length < 3 || title.length >100){
         throw new AppError(400,[{
             field: "title",
             message: "title is required"
@@ -24,7 +24,7 @@ const createEventService = async(payload : createEventType, organizer_id : numbe
 
     //description validation
 
-       if(typeof description !== "string" || description.trim() === "" || !/^[a-zA-Z0-9\s.,!?'-]+$/.test(description) || description.length < 10 || description.length >1000){
+       if(typeof description !== "string" || description.trim() === "" || !/^(?=(?:.*[a-zA-Z]){10})[a-zA-Z0-9\s.,!?'-]+$/.test(description) || description.length < 10 || description.length >1000){
         throw new AppError(400,[{
             field: "description",
             message: "description is required"
@@ -33,7 +33,7 @@ const createEventService = async(payload : createEventType, organizer_id : numbe
 
     //category validation 
 
-     if(typeof category !== "string" || category.trim() === "" || !/^[a-zA-Z0-9\s.,!?'-]+$/.test(category) || category.length < 3 || category.length >100){
+     if(typeof category !== "string" || category.trim() === "" || !/^(?=(?:.*[a-zA-Z]){3})[a-zA-Z0-9\s.,!?'-]+$/.test(category) || category.length < 3 || category.length >100){
         throw new AppError(400,[{
             field: "category",
             message: "category is required"
@@ -52,7 +52,7 @@ const createEventService = async(payload : createEventType, organizer_id : numbe
 
     //location validation
 
-     if(typeof location !== "string" || location.trim() === ""){
+     if(typeof location !== "string" || location.trim() === "" || !/^(?=(?:.*[a-zA-Z]){3})[a-zA-Z0-9\s.,!?'-]+$/.test(location)){
         throw new AppError(400,[{
             field: "location",
             message: "location is required"
@@ -127,13 +127,9 @@ const updateEventService = async(payload: createEventType, organizer_id : number
     }
 
     const previousEventData = await eventRepository.getSingleEventIntoDB(eventId);
-
-    //console.log("organizer_id from token",organizer_id)
-    //console.log("database event",previousEventData.organizer_id)
-
     if(!previousEventData){
         throw new AppError(404,[{
-            field: "id",
+            field: "Event id",
             message: "No matching event exists for the given ID."
 
         }],"event not found")
@@ -172,11 +168,11 @@ const updateEventService = async(payload: createEventType, organizer_id : number
 
     //? update title validation
     if(title !== undefined){
-        if(typeof title !== "string" || title.trim() === "" || !/^[a-zA-Z0-9\s.,!?'-]+$/.test(title) || title.length < 3 || title.length >100){
+        if(typeof title !== "string" || title.trim() === "" || !/^(?=(?:.*[a-zA-Z]){3})[a-zA-Z0-9\s.,!?'-]+$/.test(title) || title.length < 3 || title.length > 100){
 
          throw new AppError(400,[{
             field: "title",
-            message: "Invalid title"
+            message: "Invalid title. Title must be between 3 and 100 characters."
         }],"validation failure")
 
         }
@@ -184,11 +180,11 @@ const updateEventService = async(payload: createEventType, organizer_id : number
 
     //? update description validation
      if(description !== undefined){
-        if(typeof description !== "string" || description.trim() === "" || !/^[a-zA-Z0-9\s.,!?'-]+$/.test(description) || description.length < 10 || description.length >1000){
+        if(typeof description !== "string" || description.trim() === "" || !/^(?=(?:.*[a-zA-Z]){10})[a-zA-Z0-9\s.,!?'-]+$/.test(description) || description.length < 10 || description.length >1000){
 
          throw new AppError(400,[{
             field: "description",
-            message: "Invalid description"
+            message: "Invalid description.Description must be between 10 and 100 characters."
         }],"validation failure")
 
         }
@@ -196,7 +192,7 @@ const updateEventService = async(payload: createEventType, organizer_id : number
 
     //? update category validation
      if(category !== undefined){
-        if(typeof category !== "string" || category.trim() === "" || !/^[a-zA-Z0-9\s.,!?'-]+$/.test(category) || category.length < 3 || category.length >100){
+        if(typeof category !== "string" || category.trim() === "" || !/^(?=(?:.*[a-zA-Z]){3})[a-zA-Z0-9\s.,!?'-]+$/.test(category) || category.length < 3 || category.length >100){
 
          throw new AppError(400,[{
             field: "category",
@@ -219,7 +215,7 @@ const updateEventService = async(payload: createEventType, organizer_id : number
 
     //?update location validation
     if(location !== undefined){
-         if(typeof location !== "string" || location.trim() === ""){
+         if(typeof location !== "string" || location.trim() === "" || !/^(?=(?:.*[a-zA-Z]){3})[a-zA-Z0-9\s.,!?'-]+$/.test(location)){
         throw new AppError(400,[{
             field: "location",
             message: "Invalid location"
@@ -260,10 +256,41 @@ const updateEventService = async(payload: createEventType, organizer_id : number
 
 //! update event service end
 
+//*delete event service start
+const eventDeleteService = async(eventId : number, organizer_id: number) =>{
+
+    const previousEventData = await eventRepository.getSingleEventIntoDB(eventId);
+    if(!previousEventData){
+        throw new AppError(404,[{
+            field: "Event id",
+            message: "No matching event exists for the given ID."
+
+        }],"event not found")
+    }
+
+    if(organizer_id !== previousEventData.organizer_id){
+        throw new AppError(403,[{
+            field: "organizer id",
+            message: "unauthorized access"
+
+        }],"not the owner")
+
+    }
+
+
+    const deleteEvent = await eventRepository.eventDeleteIntoDB(eventId);
+    return deleteEvent;
+
+}
+
+
+//*delete event service end
+
 
 export const eventService = {
     createEventService,
     getAllEventsService,
     getSingleEventService,
-    updateEventService
+    updateEventService,
+    eventDeleteService
 }

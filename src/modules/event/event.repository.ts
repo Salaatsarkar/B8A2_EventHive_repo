@@ -102,11 +102,24 @@ const updateEventIntoDB = async(payload: createEventType, organizer_id : number,
 
 //? update event end
 
+//*delete event start
+const eventDeleteIntoDB = async(eventId : number) =>{
+
+    const result = await pool.query(`
+            DELETE FROM events WHERE id=$1
+        `,[eventId]);
+
+    return result;
+
+}
+//*delete event end
+
 
 
 export const eventRepository = {
     createEventIntoDB,
     getAllEventsIntoDB,
     getSingleEventIntoDB,
-    updateEventIntoDB
+    updateEventIntoDB,
+    eventDeleteIntoDB
 }
