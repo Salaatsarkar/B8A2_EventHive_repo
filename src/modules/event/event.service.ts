@@ -134,6 +134,7 @@ const updateEventService = async(payload: createEventType, organizer_id : number
 
         }],"event not found")
     }
+  
 
     if(organizer_id !== previousEventData.organizer_id){
         throw new AppError(403,[{
@@ -247,6 +248,10 @@ const updateEventService = async(payload: createEventType, organizer_id : number
     const available_seats : number | undefined = total_seats !== undefined
                         ? total_seats
                         : undefined;
+
+     //Decrement available_seats on the event and insert the booking record with status confirmed.
+    //  const available_seats = previousEventData.available_seats - ticketsBooked;
+    //  console.log(available_seats)
 
     const updateEvent = await eventRepository.updateEventIntoDB(payload,organizer_id,eventId, available_seats);
 
