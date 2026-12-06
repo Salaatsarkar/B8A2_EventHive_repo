@@ -17,7 +17,6 @@ const bookEventTicketsService = async(payload: ticketType, attendee_id: number) 
         }],"validation failure")
     }
 
-    // Find the event by event_id. If not found, return 404 Not Found
     const previousEventData = await eventRepository.getSingleEventIntoDB(event_id);
 
     if(!previousEventData){
@@ -27,8 +26,7 @@ const bookEventTicketsService = async(payload: ticketType, attendee_id: number) 
 
         }],"event not found")
     }
-      // If the event's organizer_id equals req.user.id, return 403 Forbidden (organizers cannot book their own events).
-
+      
     if(attendee_id === previousEventData.organizer_id){
         throw new AppError(403,[{
             field: "organizer id",
@@ -38,7 +36,6 @@ const bookEventTicketsService = async(payload: ticketType, attendee_id: number) 
 
     }
 
-    //If the event date has already passed, return 400 Bad Request.
     if(new Date(previousEventData.date) < new Date()){
         throw new AppError(400,[{
             field: "date",
@@ -47,7 +44,6 @@ const bookEventTicketsService = async(payload: ticketType, attendee_id: number) 
         }],"validation failure")
     }
 
-    //Check if available_seats >= tickets_booked. If insufficient, return 400 Bad Request (Sold Out / Insufficient seats).
     if(previousEventData.available_seats <= ticketsBooked){
         throw new AppError(400,[{
             field: "Ticket booked",
@@ -56,17 +52,26 @@ const bookEventTicketsService = async(payload: ticketType, attendee_id: number) 
         }],"validation failure")
     }
 
-    //Calculate total_price = event.price * tickets_booked.
     const total_price = previousEventData.price * ticketsBooked;
    
 
-    const bookTicket = await bookingRepository.bookEventTicketsRepository(payload,attendee_id,total_price);
+    const bookTicket = await bookingRepository.bookEventTicketsIntoDB(payload,attendee_id,total_price);
     return bookTicket;
 
 
 
 }
 
+//! get event book controller start
+
+const getBookEventTicketService = async(attendeeId : number) =>{
+     const result = await bookingRepository.getBookEventTicketsIntoDB(attendeeId);
+    return result;
+
+}
+//! get event book controller end
+
 export const bookingService = {
-    bookEventTicketsService
+    bookEventTicketsService,
+    getBookEventTicketService
 }

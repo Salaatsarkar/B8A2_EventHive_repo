@@ -1,7 +1,7 @@
 import { pool } from "../../config/db";
 import type { ticketType } from "./booking.interface";
 
-const bookEventTicketsRepository = async(payload: ticketType,attendee_id: number,total_price: number) =>{
+const bookEventTicketsIntoDB = async(payload: ticketType,attendee_id: number,total_price: number) =>{
 
     const {event_id,tickets_booked} = payload;
 
@@ -14,6 +14,36 @@ const bookEventTicketsRepository = async(payload: ticketType,attendee_id: number
 
 }
 
+//!get book event repository start
+const getBookEventTicketsIntoDB = async(attendeeId: number) =>{
+
+    const result = await pool.query(`
+        SELECT
+         bookings.id,
+         json_build_object(
+         'id', events.id,
+         'title', events.title,
+         'date', events.date,
+         'location', events.location
+         ) AS event,
+
+        bookings.tickets_booked,
+        bookings.total_price,
+        bookings.status,
+        bookings.created_at
+       FROM bookings
+       JOIN events
+       ON bookings.event_id = events.id
+       WHERE BOOKINGS.attendee_id = $1
+       ORDER BY bookings.created_at DESC
+        `,[attendeeId]);
+    
+    return result.rows;
+
+}
+//!get book event repository end
+
 export const bookingRepository = {
-    bookEventTicketsRepository
+    bookEventTicketsIntoDB,
+    getBookEventTicketsIntoDB
 }

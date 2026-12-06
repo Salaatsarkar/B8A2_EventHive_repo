@@ -127,6 +127,7 @@ const updateEventService = async(payload: createEventType, organizer_id : number
     }
 
     const previousEventData = await eventRepository.getSingleEventIntoDB(eventId);
+    
     if(!previousEventData){
         throw new AppError(404,[{
             field: "Event id",
