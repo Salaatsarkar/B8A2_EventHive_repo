@@ -5,6 +5,16 @@ const bookEventTicketsIntoDB = async(payload: ticketType,attendee_id: number,tot
 
     const {event_id,tickets_booked} = payload;
 
+    //available seat decrement
+
+    await pool.query(`
+        UPDATE events
+        SET available_seats = available_seats - $1
+        WHERE id=$2
+        
+        `,[tickets_booked,event_id]);
+
+        //insert booking record
     const bookTicket = await pool.query(`
             INSERT INTO bookings(event_id,attendee_id,tickets_booked,total_price) VALUES($1,$2,$3,$4) RETURNING *
         `,[event_id,attendee_id,tickets_booked,total_price]);

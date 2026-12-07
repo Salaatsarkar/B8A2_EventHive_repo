@@ -250,9 +250,7 @@ const updateEventService = async(payload: createEventType, organizer_id : number
                         ? total_seats
                         : undefined;
 
-     //Decrement available_seats on the event and insert the booking record with status confirmed.
-    //  const available_seats = previousEventData.available_seats - ticketsBooked;
-    //  console.log(available_seats)
+   
 
     const updateEvent = await eventRepository.updateEventIntoDB(payload,organizer_id,eventId, available_seats);
 

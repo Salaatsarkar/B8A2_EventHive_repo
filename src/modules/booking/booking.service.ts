@@ -53,6 +53,12 @@ const bookEventTicketsService = async(payload: ticketType, attendee_id: number) 
     }
 
     const total_price = previousEventData.price * ticketsBooked;
+
+      //Decrement available_seats on the event and insert the booking record with status confirmed.
+    //   const available_seats = previousEventData.available_seats - ticketsBooked;
+    //   console.log(available_seats)
+
+
    
 
     const bookTicket = await bookingRepository.bookEventTicketsIntoDB(payload,attendee_id,total_price);
