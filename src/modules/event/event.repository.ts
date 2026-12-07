@@ -102,6 +102,23 @@ const updateEventIntoDB = async(payload: createEventType, organizer_id : number,
 
 //? update event end
 
+
+
+//* check confirm bookings events start
+const checkConfirmBookingIntoDB = async(eventId : number)=>{
+    const result = await pool.query(`
+        SELECT id
+        FROM bookings
+        WHERE event_id =$1
+        AND status = 'confirmed'
+        LIMIT 1
+        
+        `,[eventId]);
+        return result.rows[0];
+
+}
+//* check confirm bookings events end
+
 //*delete event start
 const eventDeleteIntoDB = async(eventId : number) =>{
 
@@ -121,5 +138,6 @@ export const eventRepository = {
     getAllEventsIntoDB,
     getSingleEventIntoDB,
     updateEventIntoDB,
-    eventDeleteIntoDB
+    eventDeleteIntoDB,
+    checkConfirmBookingIntoDB
 }

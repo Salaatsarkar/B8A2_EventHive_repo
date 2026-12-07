@@ -1,6 +1,7 @@
 import { pool } from "../../config/db";
 import type { ticketType } from "./booking.interface";
 
+
 const bookEventTicketsIntoDB = async(payload: ticketType,attendee_id: number,total_price: number) =>{
 
     const {event_id,tickets_booked} = payload;
@@ -44,7 +45,7 @@ const getBookEventTicketsIntoDB = async(attendeeId: number) =>{
        FROM bookings
        JOIN events
        ON bookings.event_id = events.id
-       WHERE BOOKINGS.attendee_id = $1
+       WHERE bookings.attendee_id = $1
        ORDER BY bookings.created_at DESC
         `,[attendeeId]);
     
@@ -53,7 +54,57 @@ const getBookEventTicketsIntoDB = async(attendeeId: number) =>{
 }
 //!get book event repository end
 
+
+//* get single booking
+
+const getSingleBookTicketIntoDB = async(bookingId : number) =>{
+
+    const result = await pool.query(`
+        SELECT
+        bookings.id,
+        bookings.event_id,
+        bookings.attendee_id, 
+        bookings.tickets_booked,
+        bookings.status,
+        events.date
+        FROM bookings
+        JOIN events
+        ON bookings.event_id = events.id
+        WHERE bookings.id =$1
+        
+        `,[bookingId]);
+        return result.rows[0];
+
+}
+
+
+//? cancel book event repository start
+const cancelBookEventTicketsIntoDB = async(bookingId: number,tickets_booked: number, event_id:number)=>{
+
+
+    await pool.query(`
+        UPDATE events
+        SET available_seats = available_seats + $1
+        WHERE id=$2
+        
+        `,[tickets_booked,event_id]);
+
+    const result = await pool.query(`
+        UPDATE bookings
+        SET status = 'cancelled'
+        WHERE id=$1
+        RETURNING *
+
+        `,[bookingId]);
+
+    return result.rows[0];
+
+}
+//? cancel book event repository end
+
 export const bookingRepository = {
     bookEventTicketsIntoDB,
-    getBookEventTicketsIntoDB
+    getBookEventTicketsIntoDB,
+    cancelBookEventTicketsIntoDB,
+    getSingleBookTicketIntoDB
 }

@@ -52,8 +52,33 @@ const getBookEventController = async(req: Request, res: Response, next: NextFunc
 }
 //!get event end
 
+//?cancel event booking start
+const cancelBookEventController = async(req: Request, res: Response, next: NextFunction)=>{
+    try {
+
+        const bookingId = Number(req.params.id);
+        const attendee_id = req.user!.id;
+
+
+        const cancelTicket = await bookingService.cancelBookEventTicketService(bookingId,attendee_id);
+
+          sendResponse(res,{
+        statusCode: 200,
+        success: true,
+        message: "Booking cancelled successfully",
+        data: cancelTicket
+    })
+        
+    } catch (error) {
+        return next(error);
+    }
+
+}
+//?cancel event booking end
+
 
 export const bookingController = {
     bookEventTicketsController,
-    getBookEventController
+    getBookEventController,
+    cancelBookEventController
 }

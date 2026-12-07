@@ -44,7 +44,7 @@ const bookEventTicketsService = async(payload: ticketType, attendee_id: number) 
         }],"validation failure")
     }
 
-    if(previousEventData.available_seats <= ticketsBooked){
+    if(previousEventData.available_seats < ticketsBooked){
         throw new AppError(400,[{
             field: "Ticket booked",
             message: "Sold Out / Insufficient seats"
@@ -54,17 +54,8 @@ const bookEventTicketsService = async(payload: ticketType, attendee_id: number) 
 
     const total_price = previousEventData.price * ticketsBooked;
 
-      //Decrement available_seats on the event and insert the booking record with status confirmed.
-    //   const available_seats = previousEventData.available_seats - ticketsBooked;
-    //   console.log(available_seats)
-
-
-   
-
     const bookTicket = await bookingRepository.bookEventTicketsIntoDB(payload,attendee_id,total_price);
     return bookTicket;
-
-
 
 }
 
@@ -77,7 +68,57 @@ const getBookEventTicketService = async(attendeeId : number) =>{
 }
 //! get event book controller end
 
+//? cancel book event service start
+const cancelBookEventTicketService = async(bookingId:number,attendee_id:number)=>{
+
+    const singleTicketData = await bookingRepository.getSingleBookTicketIntoDB(bookingId);
+
+    //check if booking exist or not
+    if(!singleTicketData){
+             throw new AppError(404,[{
+            field: "Booking id",
+            message: "No matching book ticket exist for the given ID."
+
+        }],"booking not found")
+    }
+
+    //check attendee id valid or not
+    if(Number(singleTicketData.attendee_id) !== Number(attendee_id)){
+         throw new AppError(403,[{
+            field: "attendee id",
+            message: "unauthorized access"
+
+        }],"booking belongs to another user")
+
+    }
+    //check status already cancelled
+    if(singleTicketData.status === "cancelled"){
+         throw new AppError(409,[{
+            field: "status",
+            message: "the booking status is already cancelled"
+
+        }],"already cancelled")
+
+    }
+    //check event date passed or not
+    if(new Date(singleTicketData.date) <= new Date()){
+         throw new AppError(400,[{
+            field: "date",
+            message: "Ticket cancelled is unavailable for past events."
+
+        }],"event already passed")
+    }
+
+
+    const cancelTicket = await bookingRepository.cancelBookEventTicketsIntoDB(bookingId,singleTicketData.tickets_booked,singleTicketData.event_id);
+
+    return cancelTicket;
+
+}
+//? cancel book event service end
+
 export const bookingService = {
     bookEventTicketsService,
-    getBookEventTicketService
+    getBookEventTicketService,
+    cancelBookEventTicketService
 }

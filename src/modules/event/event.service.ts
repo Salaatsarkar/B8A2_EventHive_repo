@@ -281,6 +281,16 @@ const eventDeleteService = async(eventId : number, organizer_id: number) =>{
 
     }
 
+    //check booking status confirm or not
+    const confirmBooking = await eventRepository.checkConfirmBookingIntoDB(eventId);
+    if(confirmBooking){
+        throw new AppError(400,[{
+            field: "booking status",
+            message: "Event cannot be deleted because it has confirmed bookings."
+
+        }],"event has confirmed bookings")
+    }
+
 
     const deleteEvent = await eventRepository.eventDeleteIntoDB(eventId);
     return deleteEvent;
