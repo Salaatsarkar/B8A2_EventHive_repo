@@ -71,6 +71,21 @@ const getSingleEventIntoDB = async(id: number) =>{
 }
 //! get single event end
 
+
+//todo get confirmed book tickets count start
+const getConfirmTicketsIntoDB = async(eventId: number) =>{
+    const result = await pool.query(`
+        SELECT COALESCE(SUM(tickets_booked),0) AS sold
+        FROM bookings
+        WHERE event_id = $1
+        AND status = 'confirmed'  
+        `,[eventId]);
+    return Number(result.rows[0].sold);
+
+}
+//todo get confirmed book tickets count end
+
+
 //? update event start
 
 const updateEventIntoDB = async(payload: createEventType, organizer_id : number, eventId: number, available_seats: number | undefined) =>{
@@ -139,5 +154,6 @@ export const eventRepository = {
     getSingleEventIntoDB,
     updateEventIntoDB,
     eventDeleteIntoDB,
-    checkConfirmBookingIntoDB
+    checkConfirmBookingIntoDB,
+    getConfirmTicketsIntoDB
 }

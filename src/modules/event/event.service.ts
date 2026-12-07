@@ -246,11 +246,23 @@ const updateEventService = async(payload: createEventType, organizer_id : number
     }
     }
 
-    const available_seats : number | undefined = total_seats !== undefined
-                        ? total_seats
-                        : undefined;
+  
+    let available_seats : number | undefined;
 
-   
+    if(total_seats !== undefined){
+        const sold = await eventRepository.getConfirmTicketsIntoDB(eventId);
+
+         available_seats = total_seats - sold;
+
+        if(available_seats < 0){
+
+        throw new AppError(400,[{
+            field: "available_seats",
+            message: "available_seats must be a positive integer"
+        }],"validation failure")
+        }
+
+    }
 
     const updateEvent = await eventRepository.updateEventIntoDB(payload,organizer_id,eventId, available_seats);
 
@@ -308,3 +320,5 @@ export const eventService = {
     updateEventService,
     eventDeleteService
 }
+
+
